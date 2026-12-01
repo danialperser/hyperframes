@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ink: #ffffff; --accent: #ffc533; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #8ed1ff; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: sans-serif; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      #title {
+        position: absolute; left: 0; right: 0; top: 340px; margin: 0 110px; padding: 10px 0; border-radius: 24px; background: rgba(20, 40, 90, 0.78); text-align: center;
+        color: var(--ink); font-size: 84px; font-weight: 800; letter-spacing: 0.02em;
+        text-shadow: 0 6px 0 #1b3a6b, 0 0 24px rgba(0, 0, 0, 0.35);
+      }
+      #sub {
+        position: absolute; left: 0; right: 0; top: 1260px; margin: 0 110px; padding: 12px 0; border-radius: 24px; background: rgba(20, 40, 90, 0.82); text-align: center;
+        color: var(--accent); font-size: 58px; font-weight: 800;
+        text-shadow: 0 5px 0 #5a3a00, 0 0 20px rgba(0, 0, 0, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <h1 id="title" class="clip" data-start="0" data-duration="5" data-track-index="1">THE GOLDEN CROWN</h1>
+      <h2 id="sub" class="clip" data-start="6.5" data-duration="3.5" data-track-index="2">A new king is crowned!</h2>
+    </div>
+    <script type="module">
+      import * as THREE from "./lib/three.module.js";
+      import { makeBlocky, pose, makeBaseplate, makeProps, makeCrown, makeStage, smooth, lerp, hash } from "./lib/blocky.js";
+
+      const { renderer, scene, camera, sun, rim } = makeStage(document.getElementById("gl"), 1080, 1920);
+      scene.add(makeBaseplate(), makeProps(3));
+
+      const hero = makeBlocky({ shirt: 0xe14b2f, pants: 0x2a2d3a });
+      const friend = makeBlocky({ shirt: 0x2fbf71, pants: 0x3b3b7a, skin: 0xf0b27a });
+      friend.position.set(7, 0, -1);
+      friend.rotation.y = -Math.PI * 0.72;
+      scene.add(hero, friend);
+
+      const pedestal = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, 3), new THREE.MeshStandardMaterial({ color: 0xd9d9e3, roughness: 0.6 }));
+      pedestal.position.set(-1, 0.8, 0);
+      pedestal.castShadow = pedestal.receiveShadow = true;
+      const crown = makeCrown();
+      scene.add(pedestal, crown);
+
+      // Camera keyframes: [time, position, lookAt]. Smoothstep between neighbours: dolly, orbit, push-in, crane.
+      const K = [
+        [0.0, [-2, 2.5, 24], [-6, 3, 6]],
+        [2.5, [8, 3, 20], [-3, 3, 3.5]],
+        [4.0, [12, 4, 11], [-1, 3.5, 1.5]],
+        [5.5, [6, 4.5, -12], [-1, 3.5, 1.5]],
+        [7.0, [1, 4, 23], [2, 3.5, 0.5]],
+        [8.5, [0, 4.5, 22], [2, 4, 0]],
+        [10.0, [-2, 14, 28], [2, 3, 0]],
+      ];
+      const camAt = (t) => {
+        let i = 0;
+        while (i < K.length - 2 && t > K[i + 1][0]) i++;
+        const [t0, p0, l0] = K[i], [t1, p1, l1] = K[i + 1];
+        const k = smooth(t0, t1, t);
+        const v = (a, b) => a.map((x, j) => lerp(x, b[j], k));
+        return [v(p0, p1), v(l0, l1)];
+      };
+
+      const start = new THREE.Vector3(-12, 0, 8), stop = new THREE.Vector3(-1, 0, 3.6);
+
+      function renderAt(t) {
+        // Hero: run in (0-3), grab crown (3-4.2), turn to friend & cheer (4.2-10)
+        const run = smooth(0, 3, t);
+        hero.position.lerpVectors(start, stop, run);
+        const heading = Math.atan2(stop.x - start.x, stop.z - start.z);
+        const turn = smooth(3.2, 4.4, t);
+        hero.rotation.y = lerp(heading, Math.PI * 0.2, turn);
+        const running = t < 3 ? 1 : 0;
+        const jumpT = Math.max(0, t - 7.6);
+        const jump = t > 7.6 ? Math.abs(Math.sin(jumpT * 4.2)) * 1.6 * smooth(7.6, 7.9, t) : 0;
+        pose(hero, {
+          phase: t * 11,
+          speed: running * 0.9,
+          cheer: smooth(7.4, 7.8, t),
+          jump,
+        });
+        // Crown: on pedestal, lifted by hero (3.4-4.6), then floats on head
+        const lift = smooth(3.4, 4.6, t);
+        const crownBob = Math.sin(t * 3) * 0.1 * (1 - lift);
+        crown.position.set(lerp(-1, hero.position.x, lift), lerp(2.2 + crownBob, hero.position.y + 4.9 + (t > 4.6 ? jump : 0), lift), lerp(0, hero.position.z, lift));
+        crown.rotation.y = t * 1.5 * (1 - lift);
+        // Friend: idle, then waves from 5s
+        pose(friend, { phase: t * 5, speed: 0, wave: smooth(4.8, 5.3, t) });
+        friend.position.y = 0;
+
+        // Lighting: sun swings warm→golden, rim light pulses when crowned
+        sun.position.set(25 - t * 1.5, 40, 20 - t);
+        sun.color.setHSL(0.11, 0.6, lerp(0.88, 0.78, smooth(0, 10, t)));
+        rim.position.set(hero.position.x - 4, 6, hero.position.z - 5);
+        rim.intensity = 900 * smooth(3.4, 5, t) * (0.8 + 0.2 * Math.sin(t * 6));
+
+        const [p, l] = camAt(t);
+        camera.position.set(...p);
+        camera.lookAt(...l);
+        // gentle handheld-style shake, deterministic
+        camera.position.x += (hash(Math.floor(t * 30)) - 0.5) * 0.02;
+        renderer.render(scene, camera);
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["three"] = renderer.compileAsync(scene, camera).then(() => renderAt(0));
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#title", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 0.3);
+      tl.to("#title", { opacity: 0, duration: 0.3 }, 4.6);
+      tl.fromTo("#sub", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 6.5);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

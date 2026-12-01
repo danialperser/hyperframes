@@ -1,0 +1,12 @@
+{
+  "name": "roblox-3d-story",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "cp ../../node_modules/three/build/three.module.js lib/three.module.js",
+    "dev": "npx --yes hyperframes@0.10.6 preview",
+    "check": "npx --yes hyperframes@0.10.6 check",
+    "render": "npx --yes hyperframes@0.10.6 render",
+    "publish": "npx --yes hyperframes@0.10.6 publish"
+  }
+}
