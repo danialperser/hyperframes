@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>The Boy Everyone Ignored</title>
+    <script src="lib/gsap.min.js"></script>
+    <script type="importmap">
+      { "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      #gl {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <!-- the 3D film: drawn by src/main.js from timeline time (hf-seek) -->
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div
+        id="titles"
+        data-composition-id="titles"
+        data-composition-src="compositions/titles.html"
+        data-start="0"
+        data-duration="30"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="captions"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="30"
+        data-track-index="2"
+        data-track-kind="captions"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- narration (Kokoro-82M) + synthesized score and sound design, mixed to -14 LUFS by tools/audio.py -->
+      <audio
+        id="mix"
+        class="clip"
+        src="assets/audio/mix.wav"
+        data-start="0"
+        data-duration="30"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+    </div>
+    <script>
+      // Register the 3D build before the runtime's first seek; src/main.js resolves it.
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["three"] = new Promise((res) => (window.__resolveThree = res));
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#gl", { opacity: 1, duration: 30, ease: "none" }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+    <script type="module">
+      import { start } from "./src/main.js";
+      let renderAt = null;
+      let pending = 0;
+      window.addEventListener("hf-seek", (e) => {
+        pending = e.detail.time;
+        if (renderAt) renderAt(pending);
+      });
+      renderAt = await start(document.getElementById("gl"));
+      renderAt(pending);
+      window.__resolveThree();
+    </script>
+  </body>
+</html>

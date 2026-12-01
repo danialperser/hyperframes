@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <body style="margin: 0; background: #888">
+    <canvas id="c" width="1600" height="900"></canvas>
+    <script type="importmap">
+      { "imports": { "three": "../lib/three.module.js", "three/addons/": "../lib/addons/" } }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+      import { makeCharacter, applyPose, setFace, ZERO } from "../src/character.js";
+      import { CAST, EXPR } from "../src/cast.js";
+      const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true });
+      r.toneMapping = THREE.ACESFilmicToneMapping;
+      r.shadowMap.enabled = true;
+      r.shadowMap.type = THREE.PCFSoftShadowMap;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#9cc4e4");
+      const hdr = await new RGBELoader().loadAsync("../assets/env/venice_sunset_1k.hdr");
+      const pm = new THREE.PMREMGenerator(r);
+      scene.environment = pm.fromEquirectangular(hdr).texture;
+      scene.environmentIntensity = 0.6;
+      const sun = new THREE.DirectionalLight("#fff1dd", 2.2);
+      sun.position.set(8, 14, 12);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 20, bottom: -20 });
+      scene.add(sun);
+      const g = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 80),
+        new THREE.MeshStandardMaterial({ color: "#9a9a92" }),
+      );
+      g.rotation.x = -Math.PI / 2;
+      g.receiveShadow = true;
+      scene.add(g);
+      const ids = Object.keys(CAST);
+      const exprs = [
+        "sad",
+        "laugh",
+        "smirk",
+        "shock",
+        "talk",
+        "smile",
+        "neutral",
+        "worry",
+        "neutral",
+        "neutral",
+        "grin",
+        "neutral",
+        "joy",
+      ];
+      const q = new URLSearchParams(location.search);
+      const chars = ids.map((id, i) => {
+        const c = makeCharacter(CAST[id], i + 1);
+        c.root.position.set((i - (ids.length - 1) / 2) * 3.2, 0, i % 2 ? -2 : 0);
+        scene.add(c.root);
+        applyPose(c, { ...ZERO });
+        setFace(c, EXPR[exprs[i]] || EXPR.neutral);
+        return c;
+      });
+      const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 200);
+      if (q.get("close")) {
+        const c = chars[+q.get("close")];
+        const p = c.root.position;
+        cam.fov = 22;
+        cam.updateProjectionMatrix();
+        cam.position.set(p.x + 1.5, 4.6, p.z + 9);
+        cam.lookAt(p.x, 3.9, p.z);
+      } else {
+        cam.position.set(0, 6, 46);
+        cam.lookAt(0, 3, 0);
+      }
+      r.render(scene, cam);
+      window.done = true;
+    </script>
+  </body>
+</html>

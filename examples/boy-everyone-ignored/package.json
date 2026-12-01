@@ -1,0 +1,13 @@
+{
+  "name": "boy-everyone-ignored",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "bash tools/setup.sh",
+    "build:audio": "python3 tools/tts.py && node tools/steps.cjs && python3 tools/audio.py && bash tools/master.sh && python3 tools/captions.py",
+    "dev": "npx --yes hyperframes@0.10.6 preview",
+    "check": "npx --yes hyperframes@0.10.6 check",
+    "render": "npx --yes hyperframes@0.10.6 render",
+    "publish": "npx --yes hyperframes@0.10.6 publish"
+  }
+}

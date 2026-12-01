@@ -1,0 +1,74 @@
+[
+  {
+    "id": "hook",
+    "voice": "am_michael",
+    "start": 0.25,
+    "end": 2.232,
+    "speed": 1.05,
+    "text": "Everyone at school laughed at this boy."
+  },
+  {
+    "id": "mock",
+    "voice": "am_michael",
+    "start": 3.2,
+    "end": 7.993,
+    "speed": 1.077,
+    "text": "His hoodie was old. His shoes were falling apart. And they never let him forget it."
+  },
+  {
+    "id": "fall",
+    "voice": "am_michael",
+    "start": 8.35,
+    "end": 12.979,
+    "speed": 1.05,
+    "text": "One afternoon, he saw an old man fall... and everyone just walked past."
+  },
+  {
+    "id": "help",
+    "voice": "am_michael",
+    "start": 14.2,
+    "end": 18.943,
+    "speed": 1.05,
+    "text": "He was the only one who stopped. He helped him up, and gathered every single paper."
+  },
+  {
+    "id": "car",
+    "voice": "am_michael",
+    "start": 20.25,
+    "end": 22.362,
+    "speed": 1.073,
+    "text": "Next morning, a black car pulled up."
+  },
+  {
+    "id": "remember",
+    "voice": "bm_george",
+    "start": 22.55,
+    "end": 23.832,
+    "speed": 0.95,
+    "text": "Remember me, son?"
+  },
+  {
+    "id": "rich",
+    "voice": "am_michael",
+    "start": 24.0,
+    "end": 25.549,
+    "speed": 1.208,
+    "text": "He was the richest man in town."
+  },
+  {
+    "id": "gift",
+    "voice": "am_michael",
+    "start": 25.65,
+    "end": 27.274,
+    "speed": 1.156,
+    "text": "His gift... a full scholarship."
+  },
+  {
+    "id": "moral",
+    "voice": "am_michael",
+    "start": 27.55,
+    "end": 29.82,
+    "speed": 1.158,
+    "text": "Never judge someone... by what they have."
+  }
+]

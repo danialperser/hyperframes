@@ -1,0 +1,6 @@
+lib/
+assets/env/*.hdr
+assets/audio/
+renders/
+.hyperframes/
+node_modules/

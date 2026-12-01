@@ -1,0 +1,123 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #hook {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 300px;
+      text-align: center;
+    }
+    #hook .l1,
+    #hook .l2 {
+      display: block;
+      font-family: "Archivo Black", sans-serif;
+      color: #fff;
+      -webkit-text-stroke: 12px #0b0b12;
+      paint-order: stroke fill;
+      text-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
+    }
+    #hook .l1 {
+      font-size: 64px;
+      letter-spacing: 0.06em;
+      color: #ffd23f;
+    }
+    #hook .l2 {
+      font-size: 104px;
+      line-height: 1;
+    }
+    #later {
+      position: absolute;
+      display: flex;
+      justify-content: center;
+      left: 0;
+      right: 0;
+      top: 330px;
+      text-align: center;
+    }
+    #laterT {
+      display: inline-block;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 46px;
+      letter-spacing: 0.32em;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+    #moral {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      top: 560px;
+      text-align: center;
+    }
+    #moral span {
+      display: inline-block;
+      margin: 0 0.1em;
+      font-family: "Archivo Black", sans-serif;
+      font-size: 86px;
+      line-height: 1.08;
+      color: #fff;
+      -webkit-text-stroke: 14px #0b0b12;
+      paint-order: stroke fill;
+      text-shadow:
+        0 10px 0 rgba(0, 0, 0, 0.5),
+        0 0 40px rgba(255, 210, 63, 0.35);
+    }
+    #moral .k {
+      color: #ffd23f;
+    }
+  </style>
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <div id="hook" class="clip" data-start="0.3" data-duration="2.75">
+      <span class="l1" id="hookA">THE BOY</span>
+      <span class="l2" id="hookB">EVERYONE IGNORED</span>
+    </div>
+    <div id="later" class="clip" data-start="20.4" data-duration="1.6">
+      <span id="laterT">NEXT MORNING</span>
+    </div>
+    <div id="moral" class="clip" data-start="27.5" data-duration="2.5">
+      <span id="m0">NEVER</span><span id="m1" class="k">JUDGE</span><span id="m2">SOMEONE</span
+      ><span id="m3">BY</span><span id="m4">WHAT</span><span id="m5">THEY</span
+      ><span id="m6" class="k">HAVE.</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#hookA",
+      { opacity: 0, y: -30 },
+      { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" },
+      0.3,
+    );
+    tl.fromTo(
+      "#hookB",
+      { opacity: 0, scale: 1.6 },
+      { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.8)" },
+      0.45,
+    );
+    tl.to("#hook", { opacity: 0, y: -20, duration: 0.2, ease: "power2.in" }, 2.85);
+    tl.fromTo(
+      "#laterT",
+      { opacity: 0, scale: 1.25 },
+      { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" },
+      20.4,
+    );
+    tl.to("#laterT", { opacity: 0, duration: 0.25 }, 21.75);
+    // the moral lands word by word with the narration (src/timings.js, line "moral")
+    const times = [27.55, 27.86, 28.27, 28.77, 29.15, 29.23, 29.39];
+    times.forEach((t, i) =>
+      tl.fromTo(
+        `#m${i}`,
+        { opacity: 0, scale: 1.5, y: 10 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "back.out(2)" },
+        t,
+      ),
+    );
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

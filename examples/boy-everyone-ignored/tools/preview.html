@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <body style="margin: 0; background: #000">
+    <canvas id="gl" width="1080" height="1920" style="width: 1080px; height: 1920px"></canvas>
+    <script type="importmap">
+      { "imports": { "three": "../lib/three.module.js", "three/addons/": "../lib/addons/" } }
+    </script>
+    <script type="module">
+      import { start } from "../src/main.js";
+      window.renderAt = await start(document.getElementById("gl"));
+      window.done = true;
+    </script>
+  </body>
+</html>
