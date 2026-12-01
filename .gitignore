@@ -131,6 +131,12 @@ packages/studio/data/
 !.claude/skills/seam-craft
 !.claude/skills/captions-overlay
 !.claude/skills/oversized-cursor
+!.claude/skills/hyperframes
+!.claude/skills/hyperframes-cli
+!.claude/skills/hyperframes-registry
+!.claude/skills/media-use
+!.claude/skills/reverse-any-video
+!.claude/skills/style-sampling
 
 .agents/*
 !.agents/skills
